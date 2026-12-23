@@ -271,6 +271,80 @@ def test_records_file_with_a_utf8_bom_reads_back_equal(tmp_path, provision):
 
 
 @pytest.mark.parametrize(
+    "metadata",
+    [
+        {"labels": []},
+        {"labels": "approve", "expected_label": "approve"},
+        {"labels": ["approve", "approve"], "expected_label": "approve"},
+        {"labels": ["Approve"], "expected_label": "Approve"},
+        {"labels": [1], "expected_label": 1},
+        {"labels": [[]], "expected_label": "approve"},
+        {"labels": [" "], "expected_label": " "},
+        {"labels": ["two words"], "expected_label": "two words"},
+        {"labels": ["approve"], "expected_label": "reject"},
+        {"labels": ["approve"]},
+        {"expected_label": "approve"},
+        {"labels": ["approve"], "expected_label": []},
+    ],
+)
+def test_explicit_verdict_metadata_validation(provision, metadata):
+    with pytest.raises(SchemaError, match="metadata.(labels|expected_label)"):
+        make_record(provision, task="compliance_check", metadata=metadata).validate()
+
+
+def test_explicit_labels_survive_record_round_trip(tmp_path, provision):
+    record = make_record(
+        provision,
+        task="compliance_check",
+        reference="Escalate. More evidence is needed.",
+        metadata={
+            "labels": ["approve", "reject", "escalate", "modify"],
+            "expected_label": "escalate",
+        },
+    )
+    path = tmp_path / "labels.jsonl"
+    write_jsonl(path, [record])
+    assert read_records(path) == [record]
+    assert record.schema_version == 1
+
+
+@pytest.mark.parametrize("reference", ["Yes. Wrong", "Approved.", "Reject.", "***"])
+def test_explicit_verdict_reference_must_match(provision, reference):
+    record = make_record(
+        provision,
+        task="compliance_check",
+        reference=reference,
+        metadata={"labels": ["approve", "escalate"], "expected_label": "approve"},
+    )
+    with pytest.raises(SchemaError, match="reference must open with metadata.expected_label"):
+        record.validate()
+
+
+@pytest.mark.parametrize("reference", ["Approve.", "APPROVE:", "  **approve**."])
+def test_explicit_verdict_reference_normalisation(provision, reference):
+    record = make_record(
+        provision,
+        task="compliance_check",
+        reference=reference,
+        metadata={"labels": ["approve", "escalate"], "expected_label": "approve"},
+    )
+    record.validate()
+    from regllm.graders import verdict_score
+
+    assert verdict_score(record, reference) == 1
+
+
+def test_explicit_verdict_requires_compliance_check(provision):
+    record = make_record(
+        provision,
+        reference="Approve.",
+        metadata={"labels": ["approve", "escalate"], "expected_label": "approve"},
+    )
+    with pytest.raises(SchemaError, match="requires task compliance_check"):
+        record.validate()
+
+
+@pytest.mark.parametrize(
     "value",
     [
         "2024-01-01",

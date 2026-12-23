@@ -37,6 +37,31 @@ as JSON Lines.
 | `metadata` | Template name and version, jurisdiction, regulator, source URLs, `position`, and `language` / `translation` when the cited provisions record them; `timestamp` when every cited provision has one (the latest, see [Splits](#splits)), plus any group fields used with `--split-by group:<field>` |
 | `schema_version` | Currently `1` |
 
+### Explicit compliance verdicts
+
+A `compliance_check` can optionally declare a vocabulary and the expected label
+in its metadata, without changing the schema version:
+
+```json
+{"labels": ["approve", "reject", "escalate", "modify"], "expected_label": "escalate"}
+```
+
+Both keys are required together. Labels must be a non-empty list of distinct
+lower-case single words (letters, digits and underscores, with at least one
+lower-case letter); the expected label must be in that list. These keys are only valid on compliance checks. The reference must open with
+the expected label. Both reference and answer opening words are compared
+case-insensitively, ignoring surrounding punctuation:
+`Escalate.` and `ESCALATE:` match, while `escalated` and `approve` do not.
+The verdict component is 1 for the expected label and 0 for any other or missing
+label. With `--verdict-gate`, a wrong or missing verdict makes the total 0.
+Without the metadata, existing Yes/No grading is unchanged; other tasks do not
+use the verdict component.
+
+Exported deterministic graders carry the label fields through their platform
+formats. Preference exports can construct a rejected answer by changing the
+first label to the first different label in the list, preserving its lowercase,
+title-case or uppercase style. No pair is fabricated if there is no alternative.
+
 ## Splits
 
 `regllm build --split-by` chooses how records are split. Only `citation` keeps
