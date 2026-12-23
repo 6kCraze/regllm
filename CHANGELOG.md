@@ -6,6 +6,7 @@ All notable changes to this project are recorded here.
 
 ### Fixed
 
+- The `make try` test preserves Windows backslashes and spaces in temporary directory paths (#147).
 - Model enrichment continues after provider errors and reports dropped calls by
   reason, including refusals and truncated replies. Builds save usable records
   before applying the default or `--llm-max-failures` exit policy (#85). Replies with a null, list or object question or answer are rejected instead of stored as text (#10).
