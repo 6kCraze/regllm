@@ -75,6 +75,10 @@ _OPEN_Q = "\"'\u201c\u2018"
 _CLOSE_Q = "\"'\u201d\u2019"
 _ANY_Q = _OPEN_Q + _CLOSE_Q
 
+# Capitalised sentence openers that are not defined terms ("This means that ...").
+# Case-sensitive, so acronyms such as "IT system" are still read as terms.
+_NOT_A_TERM = r"(?:This|That|It|Such|Nothing|Each|Any|Which)(?![A-Za-z\-])"
+
 _DEFINITION_PATTERNS = (
     # The term "customer" means ...
     re.compile(
@@ -85,7 +89,10 @@ _DEFINITION_PATTERNS = (
     # "Customer" means ... / ‘investment firm’ means ...
     re.compile(rf"[{_OPEN_Q}](?P<term>[^{_ANY_Q}]{{1,80}})[{_CLOSE_Q}]\s+(?:shall\s+)?means?\b"),
     # (b)(1) Access device means ...
-    re.compile(r"^(?:\([0-9a-zA-Z]{1,4}\)\s*)*(?P<term>[A-Z][A-Za-z\- ]{1,60}?)\s+means\b"),
+    re.compile(
+        rf"^(?:\([0-9a-zA-Z]{{1,4}}\)\s*)*(?!{_NOT_A_TERM})"
+        r"(?P<term>[A-Z][A-Za-z\- ]{1,60}?)\s+means\b"
+    ),
 )
 
 # Pairs of (pattern, replacement) used to flip the polarity of an obligation.
