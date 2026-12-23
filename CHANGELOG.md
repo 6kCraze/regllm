@@ -6,6 +6,8 @@ All notable changes to this project are recorded here.
 
 ### Fixed
 
+- Compliance checks negate "is prohibited from" as "is not prohibited from" and
+  "are prohibited from" as "are not prohibited from" (#123).
 - Sources that read `--path` folders skip hidden folders (such as `.ipynb_checkpoints`) and README files, as `regllm build DIR` already does (#142).
 - The `make try` test preserves Windows backslashes and spaces in temporary directory paths (#147).
 - Model enrichment continues after provider errors and reports dropped calls by
