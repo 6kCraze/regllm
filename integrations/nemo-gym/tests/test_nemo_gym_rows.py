@@ -185,3 +185,14 @@ def test_cross_jurisdiction_rows_score_like_grade(records_dir, tmp_path, script)
         )
         assert got == grade(record, answer).to_dict()
         assert got["citation"] == citation
+
+
+def test_install_reports_missing_records(tmp_path, capsys, script):
+    install = script("nemo-gym/install.py", "regllm_nemo_install_missing")
+    missing = tmp_path / "missing"
+    out = tmp_path / "gym"
+    assert install.main([str(missing), "--gym-dir", str(out)]) == 1
+    assert capsys.readouterr().err.splitlines() == [
+        f"install.py: error: records file not found: {missing}"
+    ]
+    assert not out.exists()
