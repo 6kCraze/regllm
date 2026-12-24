@@ -51,6 +51,8 @@ def _citation_list(citations) -> list[str]:
             decoded = None
         if isinstance(decoded, list):
             citations = decoded
+        elif isinstance(decoded, str):
+            citations = [decoded] if decoded.strip() else []
         else:
             citations = [citations] if citations.strip() else []
     return [str(c) for c in (citations or [])]
