@@ -6,6 +6,7 @@ All notable changes to this project are recorded here.
 
 ### Added
 
+- When a record's citations span two or more jurisdictions, the citation score is the minimum of the per-jurisdiction citation recall, so an answer that cites only one side no longer scores well. `regllm build` marks such records with `metadata["citation_jurisdictions"]`, hand-written records may set it, and every exported grader applies the same rule. Scores and exported rows of single-jurisdiction records are unchanged (#66).
 - `regllm build --records-from DIR` imports finished JSONL records through corpus checks, position labelling and split assignment, with input origin metadata. Python callers can provide a `RecordSource` instead of running generators (#78).
 - Records can be labelled as human-written with `generator: human` or `human:<role>`. The grounding threshold is set per generator kind with `--grounding-threshold KIND=SHARE` on `build` and `validate`, or `BuildConfig.grounding_thresholds`; `human` defaults to 0 (no minimum), `template` (0.6) and `llm` (0.3) are unchanged, and the build summary prints the thresholds used (#82).
 - Compliance checks accept explicit verdict labels in metadata; local and exported graders support multi-label decisions and the verdict gate (#80).
