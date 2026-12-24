@@ -1,6 +1,6 @@
 import pytest
 
-from regllm.graders import WEIGHTS, citation_score, grade, verdict_score
+from regllm.graders import WEIGHTS, _citation_list, citation_score, grade, verdict_score
 from regllm.schema import Record
 
 
@@ -103,6 +103,26 @@ def test_verdict_score_not_applicable(task, reference):
 def test_citation_score_edge_cases(citations, answer, expected):
     r = _rec("qa", "The rule applies.", citations=citations)
     assert citation_score(r, answer) == expected
+
+
+@pytest.mark.parametrize(
+    ("citations", "expected"),
+    [
+        ('"Art 5"', ["Art 5"]),
+        ('""', []),
+        ('"   "', []),
+        ("Art 5", ["Art 5"]),
+        ('["Art 5", "Art 6"]', ["Art 5", "Art 6"]),
+    ],
+)
+def test_citation_list_accepts_encoded_and_plain_strings(citations, expected):
+    assert _citation_list(citations) == expected
+
+
+def test_citation_score_accepts_json_encoded_single_citation():
+    record = _rec("qa", "Art 5 requires disclosure.")
+    record.citations = '"Art 5"'
+    assert citation_score(record, "See Art 5 for details.") == 1.0
 
 
 def test_citation_score_does_not_match_longer_provision():

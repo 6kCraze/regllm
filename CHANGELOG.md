@@ -22,6 +22,7 @@ All notable changes to this project are recorded here.
 
 ### Fixed
 
+- Graders decode a JSON-encoded single citation string instead of keeping its quotes (#237).
 - Record validation rejects whitespace-only model names after `llm:` (#225).
 - Record validation rejects boolean difficulty values instead of accepting True as difficulty 1 (#224).
 - `--law-text-ships` preserves law sentences starting with "Added", "Amended", "Replaced", "Inserted" or "Substituted" unless the word is followed by "by", while continuing to remove amendment notes (#227).
