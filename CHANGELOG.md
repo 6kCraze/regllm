@@ -22,6 +22,7 @@ All notable changes to this project are recorded here.
 
 ### Fixed
 
+- `regllm-tinker export`, the NeMo Gym installer and the AWS Nova Forge bundler print a one-line error instead of a traceback for a missing or empty records path (#185).
 - Graders decode a JSON-encoded single citation string instead of keeping its quotes (#237).
 - Record validation rejects whitespace-only model names after `llm:` (#225).
 - Upper-case `ARTICLE 1` and `SECTION 5` headings in user-supplied files are split into provisions like `Article 1` and `Section 5` (#226).
