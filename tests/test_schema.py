@@ -84,6 +84,8 @@ def test_record_requires_provenance_for_each_citation(provision):
         ("split", "dev"),
         ("generator", "gpt"),
         ("generator", "llm:"),
+        ("generator", "llm:   "),
+        ("generator", "llm:\t"),
         ("generator", "human:"),
         ("generator", "human: "),
         ("generator", "humanoid"),

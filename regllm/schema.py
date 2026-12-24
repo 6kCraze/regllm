@@ -268,7 +268,7 @@ class Record:
             raise SchemaError(f"{where}: split must be one of {SPLITS}, got {self.split!r}")
         if not (
             self.generator in ("template", "human")
-            or (self.generator.startswith("llm:") and len(self.generator) > 4)
+            or (self.generator.startswith("llm:") and self.generator[4:].strip())
             or (self.generator.startswith("human:") and self.generator[6:].strip())
         ):
             raise SchemaError(
